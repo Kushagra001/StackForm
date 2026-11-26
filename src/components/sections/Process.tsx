@@ -7,26 +7,26 @@ const steps = [
   {
     number: "01",
     title: "Discovery",
-    duration: "1 week",
+    duration: "1–2 days",
     body: "I learn your business, your users, and your goal. No assumptions. Every project starts with a deep-dive call and a written brief you approve before I write a single line of code.",
   },
   {
     number: "02",
     title: "Design in code",
-    duration: "1–2 weeks",
+    duration: "2–3 days",
     body: "I prototype directly in the browser using real Next.js and real interactions. Faster feedback loops, fewer surprises at handover.",
   },
   {
     number: "03",
     title: "Build & integrate",
-    duration: "2–4 weeks",
-    body: "Full development, CMS setup, automation wiring, and QA. You see progress every 3 days. Nothing ships without your sign-off.",
+    duration: "2–14 days",
+    body: "Full development, CMS setup, automation wiring, and 95+ PageSpeed optimization. You see progress every 48 hours. Nothing ships without your sign-off.",
   },
   {
     number: "04",
     title: "Launch & support",
-    duration: "Ongoing",
-    body: "I handle deployment, DNS, and the first 30 days of live monitoring. After that, retainer or per-request: your choice.",
+    duration: "14–30d warranty",
+    body: "I handle deployment, DNS, and your included 14–30 day post-launch bug warranty and live monitoring. After that, retainer or per-request: your choice.",
   },
 ];
 

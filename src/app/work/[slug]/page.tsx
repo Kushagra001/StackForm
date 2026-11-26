@@ -8,6 +8,9 @@ import Image from "next/image";
 import { Footer } from "@/components/sections/Footer";
 import { Tag } from "@/components/ui/Tag";
 import { Button } from "@/components/ui/Button";
+import { SystemWalkthrough } from "@/components/work/SystemWalkthrough";
+import { FallbackGalleryImage } from "@/components/work/FallbackGalleryImage";
+import { getProjectEnhancement, resolveLiveDemoUrl } from "@/lib/projectEnhancements";
 import type { Project } from "@/types/project";
 
 interface Props {
@@ -90,11 +93,11 @@ export default async function CaseStudyPage({ params }: Props) {
   // Fallback for demo
   if (!project) {
     const fallbacks: Record<string, Partial<Project>> = {
-      flow: { title: "Flōw", tagline: "Task management SaaS landing page.", accentColor: "#c0392b", tags: ["Next.js", "GSAP", "Framer Motion"], type: "SaaS Landing" },
-      arca: { title: "Arca Studio", tagline: "Financial advisory firm.", accentColor: "#f0f0ff", tags: ["Next.js", "TypeScript"], type: "Agency Site" },
-      medica: { title: "Medica", tagline: "Medical centre with Airtable booking.", accentColor: "#2980b9", tags: ["Next.js", "Airtable"], type: "Local Business" },
-      kern: { title: "Kern", tagline: "Premium coffee D2C store.", accentColor: "#8B5E3C", tags: ["Shopify API", "Next.js"], type: "E-commerce" },
-      axiom: { title: "Axiom", tagline: "High-ticket coaching funnel.", accentColor: "#b8922a", tags: ["React Hook Form", "Resend"], type: "Funnel" },
+      flow: { title: "Flōw", tagline: "Task management SaaS landing page.", accentColor: "#c0392b", tags: ["Product-Led SaaS", "Clean TypeScript", "Interactive Dashboard Demo"], type: "SaaS Landing", liveUrl: "https://flow-theta-six.vercel.app/" },
+      arca: { title: "Arca Studio", tagline: "Financial advisory firm.", accentColor: "#f0f0ff", tags: ["Next.js 16", "Sanity CMS", "GSAP Smooth Scroll", "99/100 Lighthouse"], type: "Agency Site", liveUrl: "https://arca-studio.vercel.app/" },
+      medica: { title: "Medica", tagline: "Medical centre with Airtable booking.", accentColor: "#2980b9", tags: ["Sub-Second Load (0.4s)", "Airtable Sync", "Twilio WhatsApp & SMS API"], type: "Local Business", liveUrl: "https://medica-sandy.vercel.app/" },
+      kern: { title: "Kern", tagline: "Premium coffee D2C store.", accentColor: "#8B5E3C", tags: ["Scroll-Driven Storytelling", "Tailwind CSS", "Sticky Cart Drawer", "Mobile-First UX"], type: "E-commerce", liveUrl: "https://kern-black.vercel.app/" },
+      axiom: { title: "Axiom", tagline: "High-ticket coaching funnel.", accentColor: "#b8922a", tags: ["B2B Funnel Architecture", "Dynamic Case Studies", "First Contentful Paint: 0.5s"], type: "Funnel", liveUrl: "https://axiom-beta-seven.vercel.app/" },
     };
 
     const fallback = fallbacks[slug];
@@ -109,6 +112,7 @@ export default async function CaseStudyPage({ params }: Props) {
       tagline: fallback.tagline!,
       tags: fallback.tags!,
       accentColor: fallback.accentColor!,
+      liveUrl: fallback.liveUrl,
       featured: true,
       order: 1,
       overview: "Full case study coming soon.",
@@ -190,6 +194,10 @@ export default async function CaseStudyPage({ params }: Props) {
     }
   }
 
+  const enhancement = getProjectEnhancement(slug);
+  const displayTags = enhancement?.metricBadges ?? project.tags;
+  const resolvedLiveUrl = resolveLiveDemoUrl(slug, project.liveUrl);
+
   return (
     <>
       <Nav />
@@ -239,7 +247,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </div>
           <p className="text-sf-white-dim text-lg">{project.tagline}</p>
           <div className="flex flex-wrap gap-2 mt-6">
-            {project.tags.map((tag) => (
+            {displayTags.map((tag) => (
               <Tag key={tag}>{tag}</Tag>
             ))}
           </div>
@@ -296,6 +304,19 @@ export default async function CaseStudyPage({ params }: Props) {
             )
         )}
 
+        {/* Interactive System Walkthrough (Medica & Arca) */}
+        {enhancement?.walkthrough && (
+          <SystemWalkthrough
+            projectTitle={project.title}
+            accentColor={project.accentColor}
+            headline={enhancement.walkthrough.headline}
+            subtext={enhancement.walkthrough.subtext}
+            durationLabel={enhancement.walkthrough.durationLabel}
+            highlights={enhancement.walkthrough.highlights}
+            videoUrl={enhancement.walkthrough.videoUrl}
+          />
+        )}
+
         {/* Gallery / Screenshots */}
         {((project.images && project.images.length > 0) || slug) && (
           <div className="mt-16 pt-16 border-t border-sf-border">
@@ -332,34 +353,14 @@ export default async function CaseStudyPage({ params }: Props) {
               ) : (
                 // Local static fallbacks
                 <>
-                  <div className="relative rounded-xl border border-sf-border overflow-hidden bg-sf-black-2 shadow-2xl">
-                    <Image
-                      src={`/work/${slug}-lower.png`}
-                      alt={`${project.title} screen 1`}
-                      width={1920}
-                      height={1080}
-                      unoptimized
-                      className="w-full h-auto object-contain"
-                      onError={(e) => {
-                        // Hide container if image doesn't exist
-                        ;(e.currentTarget.parentElement as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                  </div>
-                  <div className="relative rounded-xl border border-sf-border overflow-hidden bg-sf-black-2 shadow-2xl">
-                    <Image
-                      src={`/work/${slug}-lower-2.png`}
-                      alt={`${project.title} screen 2`}
-                      width={1920}
-                      height={1080}
-                      unoptimized
-                      className="w-full h-auto object-contain"
-                      onError={(e) => {
-                        // Hide container if image doesn't exist
-                        ;(e.currentTarget.parentElement as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                  </div>
+                  <FallbackGalleryImage
+                    src={`/work/${slug}-lower.png`}
+                    alt={`${project.title} screen 1`}
+                  />
+                  <FallbackGalleryImage
+                    src={`/work/${slug}-lower-2.png`}
+                    alt={`${project.title} screen 2`}
+                  />
                 </>
               )}
             </div>
@@ -367,9 +368,9 @@ export default async function CaseStudyPage({ params }: Props) {
         )}
 
         {/* Live link */}
-        {project.liveUrl && (
+        {resolvedLiveUrl && (
           <div className="mt-16 pt-10 border-t border-sf-border">
-            <Button variant="blue" size="lg" href={project.liveUrl}>
+            <Button variant="blue" size="lg" href={resolvedLiveUrl}>
               View live site →
             </Button>
           </div>

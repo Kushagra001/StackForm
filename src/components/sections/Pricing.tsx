@@ -3,44 +3,50 @@
 import { useEffect, useRef } from 'react'
 import { loadGsap } from '@/lib/gsap'
 import { Check } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Tag } from '@/components/ui/Tag'
 
 const packages = [
   {
-    name: 'Starter',
-    price: '$250–$500',
-    duration: '2–3 weeks',
-    for: 'Landing pages, single-service sites',
+    name: 'Landing Page Sprint',
+    price: '$750 – $950',
+    duration: '5 – 7 Business Days',
+    for: 'Single-service businesses, marketing campaigns, ad landing pages.',
     includes: [
-      'Next.js website (up to 5 sections)',
-      'Lead capture form + email notification',
-      'Mobile responsive',
-      'Deployed to Vercel',
+      'Custom Next.js 16 single-page build (up to 5 sections)',
+      '95+ Mobile PageSpeed score guaranteed',
+      'High-converting lead capture form wired to Email / Airtable',
+      'Responsive GSAP & Framer Motion micro-interactions',
+      'Automated deployment on Vercel with custom domain setup',
+      '14-day post-launch bug warranty',
     ],
   },
   {
-    name: 'System',
-    price: '$600–$1,500',
-    duration: '4–6 weeks',
-    for: 'Full sites with automation',
+    name: 'Business System & Automation',
+    price: '$1,600 – $2,400',
+    duration: '2 – 3 Weeks',
+    for: 'Established businesses needing booking flows and CRM automation.',
     includes: [
-      'Everything in Starter',
-      'CRM integration (Airtable/Notion)',
-      'Email automation sequence',
-      'WhatsApp/SMS confirmation',
-      'Sanity CMS for content',
+      'Everything in Landing Page Sprint',
+      'Multi-page architecture + Sanity Headless CMS (edit copy without code)',
+      'Automated booking pipeline (Airtable CRM + Twilio SMS / WhatsApp instant confirmation)',
+      'Interactive lead qualification wizard / quiz',
+      'Google Analytics 4 + conversion event tracking setup',
+      '30-day post-launch priority support',
     ],
   },
   {
-    name: 'Full Build',
-    price: '$1,500–$2,500',
-    duration: '6–8 weeks',
-    for: 'E-commerce, funnels, complex systems',
+    name: 'Custom Funnel & Platform',
+    price: '$3,200 – $5,000+',
+    duration: '3 – 5 Weeks',
+    for: 'E-commerce, multi-step SaaS funnels, complex web applications.',
     includes: [
-      'Everything in System',
-      'Shopify or custom checkout',
-      'Multi-step funnel',
-      'Analytics + conversion tracking',
-      '30-day post-launch support',
+      'Everything in Business System',
+      'Custom Shopify Headless or Stripe checkout integration',
+      'Multi-step customer qualification funnel & abandoned cart triggers',
+      'Custom database architecture (Supabase / PostgreSQL) & user auth',
+      'End-to-end webhook architecture (Slack, CRM, payment sync)',
+      '30-day dedicated post-launch maintenance & monitoring',
     ],
   },
 ]
@@ -77,7 +83,7 @@ export function Pricing() {
             className="text-sf-blue mb-4 uppercase tracking-widest"
             style={{ fontSize: '10px', fontFamily: 'var(--font-jetbrains, monospace)' }}
           >
-            PRICING & PACKAGES
+            PRODUCTIZED SPRINTS
           </p>
           <h2
             className="text-sf-white leading-tight"
@@ -86,46 +92,51 @@ export function Pricing() {
               fontSize: 'clamp(32px, 4vw, 56px)',
             }}
           >
-            Clear scope. Fixed price.
+            Clear scope. Rapid delivery.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           {packages.map((pkg) => {
-            const isHighlighted = pkg.name === 'System'
+            const isHighlighted = pkg.name === 'Business System & Automation'
             return (
               <div
                 key={pkg.name}
-                className={`pricing-card relative rounded-2xl p-8 border ${
-                  isHighlighted 
-                    ? 'border-sf-blue/50 bg-sf-blue/5' 
+                className={`pricing-card relative rounded-2xl p-8 border flex flex-col ${
+                  isHighlighted
+                    ? 'border-sf-blue/50 bg-sf-blue/5'
                     : 'border-sf-border bg-[#0d0d18]'
                 }`}
                 style={
-                  isHighlighted 
-                    ? { boxShadow: '0 0 40px -10px rgba(99, 102, 241, 0.15)' } 
+                  isHighlighted
+                    ? { boxShadow: '0 0 40px -10px rgba(79, 110, 247, 0.18)' }
                     : {}
                 }
               >
                 {isHighlighted && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-sf-blue text-[#080810] text-[10px] uppercase tracking-widest font-bold px-4 py-1 rounded-full">
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-sf-blue text-[#080810] text-[10px] uppercase tracking-widest font-bold px-4 py-1 rounded-full whitespace-nowrap">
                     Most Popular
                   </div>
                 )}
-                
+
                 <h3 className="text-xl text-sf-white font-medium mb-2">{pkg.name}</h3>
                 <div className="mb-4">
                   <span className="text-3xl text-sf-white" style={{ fontFamily: 'var(--font-cal), sans-serif' }}>
                     {pkg.price}
                   </span>
                 </div>
-                
+
                 <div className="text-sf-white-faint text-sm mb-8 pb-8 border-b border-sf-border/50 space-y-2">
-                  <p><strong>Timeline:</strong> {pkg.duration}</p>
-                  <p><strong>Best for:</strong> {pkg.for}</p>
+                  <p>
+                    <strong className="text-sf-white-dim">Timeline:</strong>{' '}
+                    <span className="text-sf-blue font-mono text-xs">{pkg.duration}</span>
+                  </p>
+                  <p>
+                    <strong className="text-sf-white-dim">Best for:</strong> {pkg.for}
+                  </p>
                 </div>
 
-                <ul className="space-y-4">
+                <ul className="space-y-4 flex-1">
                   {pkg.includes.map((item, j) => (
                     <li key={j} className="flex items-start gap-3 text-sf-white-dim text-sm leading-relaxed">
                       <Check className={`w-4 h-4 shrink-0 mt-0.5 ${isHighlighted ? 'text-sf-blue' : 'text-sf-white-faint'}`} />
@@ -138,7 +149,35 @@ export function Pricing() {
           })}
         </div>
 
-        <div className="text-center mt-20 pricing-card">
+        {/* Agency White-Label Partner Callout */}
+        <div
+          className="agency-whitelabel-card pricing-card border border-sf-border rounded-2xl p-8 mt-10 transition-colors duration-300 hover:border-sf-blue/40"
+          style={{ backgroundColor: '#0d0d18' }}
+        >
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-3">
+              <Tag variant="blue" className="uppercase tracking-wider px-3 py-1">
+                Agency White-Label Partner
+              </Tag>
+              <h3
+                className="text-2xl text-sf-white font-semibold leading-snug"
+                style={{ fontFamily: 'var(--font-cal), var(--font-inter), sans-serif' }}
+              >
+                Are you a Creative Studio, Branding Agency, or SEO Consultant?
+              </h3>
+              <p className="text-sf-white-dim text-sm max-w-2xl leading-relaxed">
+                I partner with boutique agencies as an on-demand Next.js frontend engineer.
+                Fixed-price Figma-to-code sprints ($800–$1,500/site with 4–5 day delivery) or dedicated monthly overflow capacity.
+                You keep 100% of the client relationship, branding, and markup; I deliver clean, pixel-perfect code behind the scenes.
+              </p>
+            </div>
+            <Button variant="blue" size="lg" href="#contact" className="whitespace-nowrap shrink-0">
+              Inquire About White-Label Bench →
+            </Button>
+          </div>
+        </div>
+
+        <div className="text-center mt-16 pricing-card">
           <p className="text-sf-white-dim">
             Not sure which fits?{' '}
             <a href="#contact" className="text-sf-white hover:text-sf-blue underline underline-offset-4 decoration-sf-border hover:decoration-sf-blue transition-colors">

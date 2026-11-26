@@ -6,9 +6,9 @@ import { Check, X } from 'lucide-react'
 
 const comparisons = [
   { theirs: 'Project manager + junior devs', mine: 'You talk to me directly' },
-  { theirs: '3–6 month timelines', mine: '4–8 weeks, defined scope' },
+  { theirs: '3–6 month timelines', mine: '5–7 day sprints, defined scope' },
   { theirs: 'Website, then "API integration coming soon"', mine: 'Automation wired in from day one' },
-  { theirs: '$7,500+ minimum engagement', mine: 'Starts at $250' },
+  { theirs: '$7,500+ minimum engagement', mine: 'Sprints starting at $750' },
 ]
 
 export function Comparison() {

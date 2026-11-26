@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ExternalLink } from 'lucide-react'
 import { Tag } from '@/components/ui/Tag'
 import { loadGsap } from '@/lib/gsap'
+import { getProjectEnhancement, resolveLiveDemoUrl } from '@/lib/projectEnhancements'
 import { useEffect, useRef, useState } from 'react'
 // Dynamically import `urlFor` at runtime to avoid bundling Sanity client
 // into the initial client bundle. This keeps heavy Sanity code out of
@@ -35,9 +36,9 @@ const fallbackProjects: UnifiedProject[] = [
     description: 'AI productivity tool. Warm editorial aesthetic.',
     image: '/work/flow-hero.png',
     accentColor: '#c0392b',
-    tags: ['Next.js', 'GSAP', 'Make.com'],
+    tags: ['Product-Led SaaS', 'Clean TypeScript', 'Interactive Dashboard Demo'],
     result: 'Lead capture → CRM + email automation wired via Make.com',
-    url: null,
+    url: 'https://flow-theta-six.vercel.app/',
   },
   {
     slug: 'arca',
@@ -46,9 +47,9 @@ const fallbackProjects: UnifiedProject[] = [
     description: 'Creative agency. Horizontal scroll. Sanity CMS.',
     image: '/work/arca-hero.png',
     accentColor: '#f0f0ff',
-    tags: ['Next.js', 'SplitText', 'Three.js'],
+    tags: ['Next.js 16', 'Sanity CMS', 'GSAP Smooth Scroll', '99/100 Lighthouse'],
     result: 'Case study CMS: zero redeploy to add projects',
-    url: null,
+    url: 'https://arca-studio.vercel.app/',
   },
   {
     slug: 'medica',
@@ -57,9 +58,9 @@ const fallbackProjects: UnifiedProject[] = [
     description: 'Medical clinic. Booking form with automation.',
     image: '/work/medica-hero.png',
     accentColor: '#2980b9',
-    tags: ['Next.js', 'Airtable', 'Twilio'],
+    tags: ['Sub-Second Load (0.4s)', 'Airtable Sync', 'Twilio WhatsApp & SMS API'],
     result: 'Form → Airtable CRM + WhatsApp confirmation via Twilio',
-    url: null,
+    url: 'https://medica-sandy.vercel.app/',
   },
   {
     slug: 'kern',
@@ -68,9 +69,9 @@ const fallbackProjects: UnifiedProject[] = [
     description: 'Premium menswear. Scroll-driven product story.',
     image: '/work/kern-hero.png',
     accentColor: '#8B5E3C',
-    tags: ['Next.js', 'Shopify API', 'ScrollTrigger'],
+    tags: ['Scroll-Driven Storytelling', 'Tailwind CSS', 'Sticky Cart Drawer', 'Mobile-First UX'],
     result: 'Shopify Storefront API: live product data, no duplicate sync',
-    url: null,
+    url: 'https://kern-black.vercel.app/',
   },
   {
     slug: 'axiom',
@@ -79,9 +80,9 @@ const fallbackProjects: UnifiedProject[] = [
     description: 'Marketing consultant. Lead magnet + nurture sequence.',
     image: '/work/axiom-hero.png',
     accentColor: '#b8922a',
-    tags: ['Next.js', 'Resend', 'ConvertKit'],
+    tags: ['B2B Funnel Architecture', 'Dynamic Case Studies', 'First Contentful Paint: 0.5s'],
     result: 'Download → 5-email nurture sequence via Resend + ConvertKit',
-    url: null,
+    url: 'https://axiom-beta-seven.vercel.app/',
   },
 ]
 
@@ -143,7 +144,9 @@ function ProjectCard({
   const nameStr = project.name || project.title || 'Untitled';
   const descStr = project.description || project.tagline || '';
   const resultStr = project.result || (slugStr ? resultCopyBySlug[slugStr] : '') || descStr;
-  const linkUrl = project.url || project.liveUrl || null;
+  const enhancement = getProjectEnhancement(slugStr);
+  const displayTags = enhancement?.metricBadges ?? project.tags;
+  const linkUrl = resolveLiveDemoUrl(slugStr, project.url || project.liveUrl);
 
   return (
     <div
@@ -230,8 +233,8 @@ function ProjectCard({
                 {descStr}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 md:justify-end shrink-0">
-              {project.tags.slice(0, 3).map(tag => (
+            <div className="flex flex-wrap gap-2 md:justify-end">
+              {displayTags.map(tag => (
                 <Tag key={tag}>{tag}</Tag>
               ))}
             </div>
