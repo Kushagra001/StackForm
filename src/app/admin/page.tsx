@@ -69,8 +69,8 @@ export default function AdminPage() {
           </Link>
 
           <button
-            onClick={() => {
-              sessionStorage.removeItem("sf-admin");
+            onClick={async () => {
+              await fetch("/api/admin/auth", { method: "DELETE" });
               window.location.reload();
             }}
             className="block rounded-xl border border-sf-border p-6 text-left transition-all duration-200 hover:border-red-400/30 w-full cursor-pointer"

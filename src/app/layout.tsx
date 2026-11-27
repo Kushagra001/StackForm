@@ -31,7 +31,7 @@ const calSans = localFont({
 export const metadata: Metadata = {
   title: "Stackform: I build systems that grow your business.",
   description:
-    "Stackform provides conversion-focused web development and automation. We build custom systems to capture leads and scale your business.",
+    "Stackform provides conversion-focused web development and automation. I build custom systems to capture leads and scale your business.",
   metadataBase: new URL("https://stack-form.dev"),
   openGraph: {
     title: "Stackform: I build systems that grow your business.",
@@ -66,15 +66,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link
-          rel="preload"
-          href="/fonts/CalSans-SemiBold.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} ${calSans.variable} antialiased`}
       >

@@ -10,30 +10,44 @@ export default function AdminLayout({
   const [authed, setAuthed] = useState(false);
   const [pw, setPw] = useState("");
   const [error, setError] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    // Defer state updates to avoid synchronous setState in effect
-    const t = setTimeout(() => {
-      setMounted(true)
-      if (sessionStorage.getItem("sf-admin") === "true") {
-        setAuthed(true)
-      }
-    }, 0)
-    return () => clearTimeout(t)
+    let active = true;
+    fetch("/api/admin/auth")
+      .then((res) => {
+        if (active && res.ok) setAuthed(true);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setChecking(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleAuth = () => {
-    if (pw === process.env.NEXT_PUBLIC_ADMIN_PW) {
-      sessionStorage.setItem("sf-admin", "true");
-      setAuthed(true);
-    } else {
+  const handleAuth = async () => {
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pw }),
+      });
+      if (res.ok) {
+        setAuthed(true);
+        setPw("");
+      } else {
+        setError(true);
+        setTimeout(() => setError(false), 1500);
+      }
+    } catch {
       setError(true);
       setTimeout(() => setError(false), 1500);
     }
   };
 
-  if (!mounted) return null;
+  if (checking) return null;
   if (authed) return <>{children}</>;
 
   return (

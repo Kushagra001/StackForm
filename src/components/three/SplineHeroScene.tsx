@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import Spline from '@splinetool/react-spline'
 
 interface SplineHeroSceneProps {
@@ -104,20 +105,15 @@ export function SplineHeroScene({
       )}
 
       {/* High-quality matching fallback image */}
-      <img
+      <Image
         src="/sphere-fallback.png"
         alt="Interactive 3D Sphere Fallback"
+        fill
+        sizes="(max-width: 768px) 100vw, 50vw"
+        className="object-contain pointer-events-none select-none"
         style={{
-          position: 'absolute',
-          width: '100%',
-          height: '100%',
-          left: 0,
-          top: 0,
-          objectFit: 'contain',
           opacity: loaded ? 0 : 1, // Smoothly cross-fade to interactive scene once fully loaded
           transition: 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-          pointerEvents: 'none',
-          userSelect: 'none',
           zIndex: 1,
           animation: 'fallbackSphereFloat 6s ease-in-out infinite',
         }}

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { loadGsap } from '@/lib/gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Tag } from '@/components/ui/Tag'
@@ -55,6 +55,7 @@ export function Pricing() {
   const containerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
+    if (prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {
@@ -144,6 +145,17 @@ export function Pricing() {
                     </li>
                   ))}
                 </ul>
+
+                <div className="mt-8 pt-6 border-t border-sf-border/50">
+                  <Button
+                    variant={isHighlighted ? 'blue' : 'ghost'}
+                    size="md"
+                    href="#contact"
+                    className="w-full"
+                  >
+                    Book this sprint →
+                  </Button>
+                </div>
               </div>
             )
           })}

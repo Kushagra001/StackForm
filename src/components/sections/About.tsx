@@ -3,7 +3,7 @@
 import { AbstractAvatar } from '@/components/ui/AbstractAvatar'
 import { useEffect, useRef } from 'react'
 import { Gauge, LifeBuoy, ShieldCheck, Terminal } from 'lucide-react'
-import { loadGsap } from '@/lib/gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 
 const guarantees = [
   {
@@ -114,6 +114,7 @@ export function About() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Globe, Zap, ShoppingBag, BarChart } from 'lucide-react'
 import { Tag } from '@/components/ui/Tag'
 import { cn } from '@/lib/utils'
-import { loadGsap } from '@/lib/gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 
 // ── CountUp ─────────────────────────────────────────────────
 function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
@@ -206,6 +206,7 @@ export function Services() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

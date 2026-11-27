@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
+import { prefersReducedMotion } from "@/lib/gsap";
 
 export function LenisProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    let rafId: number;
+    if (prefersReducedMotion()) return;
+
+    let rafId: number | undefined;
+    let cancelled = false;
     let lenisInstance: { raf: (time: number) => void; destroy: () => void } | null = null;
 
     // Lazy-load Lenis after page is interactive to keep it off the critical path
     import("lenis").then(({ default: Lenis }) => {
+      if (cancelled) return;
       lenisInstance = new Lenis({
         duration: 1.2,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -26,7 +31,8 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
-      cancelAnimationFrame(rafId);
+      cancelled = true;
+      if (rafId !== undefined) cancelAnimationFrame(rafId);
       lenisInstance?.destroy();
     };
   }, []);

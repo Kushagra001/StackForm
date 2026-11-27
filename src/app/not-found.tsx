@@ -1,31 +1,35 @@
 'use client'
 
-import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 
 export default function NotFound() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.not-found-content', {
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-      })
-      gsap.to('.not-found-glow', {
-        opacity: 0.8,
-        duration: 2,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      })
-    }, containerRef)
-    return () => ctx.revert()
+    if (prefersReducedMotion()) return
+    let cleanup: (() => void) | undefined
+    loadGsap().then(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        gsap.from('.not-found-content', {
+          y: 40,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+        })
+        gsap.to('.not-found-glow', {
+          opacity: 0.8,
+          duration: 2,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
+      }, containerRef)
+      cleanup = () => ctx.revert()
+    })
+    return () => cleanup?.()
   }, [])
 
   return (
@@ -70,11 +74,9 @@ export default function NotFound() {
           The requested system node does not exist or has been relocated to another stack area. Let&apos;s get you back to the main console.
         </p>
 
-        <Link href="/" passHref legacyBehavior>
-          <Button className="px-8 py-3.5">
-            Return to main interface →
-          </Button>
-        </Link>
+        <Button href="/" className="px-8 py-3.5">
+          Return to main interface →
+        </Button>
       </div>
     </div>
   )

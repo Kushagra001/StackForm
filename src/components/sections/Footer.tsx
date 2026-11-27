@@ -32,11 +32,11 @@ export function Footer() {
   ]
 
   const navLinks = [
-    { label: 'Selected Work', href: '#work' },
-    { label: 'What We Do', href: '#services' },
-    { label: 'Pricing Models', href: '#pricing' },
-    { label: 'Our Process', href: '#process' },
-    { label: 'About Us', href: '#about' },
+    { label: 'Selected Work', href: '/#work' },
+    { label: 'Services', href: '/#services' },
+    { label: 'Pricing Models', href: '/#pricing' },
+    { label: 'Process', href: '/#process' },
+    { label: 'About', href: '/#about' },
   ]
 
   return (

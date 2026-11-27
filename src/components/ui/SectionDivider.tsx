@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { loadGsap } from '@/lib/gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 
 export function SectionDivider() {
   const lineRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!lineRef.current) return
+    if (!lineRef.current || prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

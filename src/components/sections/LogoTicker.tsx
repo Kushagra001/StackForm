@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 
 const clients = [
   'SaaS startups',
@@ -19,11 +19,15 @@ export function LogoTicker() {
 
   useEffect(() => {
     const track = trackRef.current
-    if (!track) return
-    const ctx = gsap.context(() => {
-      gsap.to(track, { xPercent: -50, duration: 20, ease: 'none', repeat: -1 })
+    if (!track || prefersReducedMotion()) return
+    let cleanup: (() => void) | undefined
+    loadGsap().then(({ gsap }) => {
+      const ctx = gsap.context(() => {
+        gsap.to(track, { xPercent: -50, duration: 20, ease: 'none', repeat: -1 })
+      })
+      cleanup = () => ctx.revert()
     })
-    return () => ctx.revert()
+    return () => cleanup?.()
   }, [])
 
   const items = [...clients, ...clients]

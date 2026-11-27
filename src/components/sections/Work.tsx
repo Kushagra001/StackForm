@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ExternalLink } from 'lucide-react'
 import { Tag } from '@/components/ui/Tag'
-import { loadGsap } from '@/lib/gsap'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 import { getProjectEnhancement, resolveLiveDemoUrl } from '@/lib/projectEnhancements'
 import { useEffect, useRef, useState } from 'react'
 // Dynamically import `urlFor` at runtime to avoid bundling Sanity client
@@ -296,6 +296,7 @@ export function Work({ projects: dynamicProjects }: { projects?: UnifiedProject[
     : fallbackProjects
 
   useEffect(() => {
+    if (prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

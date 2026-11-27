@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { loadGsap } from '@/lib/gsap'
+import Image from 'next/image'
+import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
 import { Button } from '@/components/ui/Button'
 
 // Helper to detect WebGL support
@@ -33,6 +34,7 @@ export function Hero() {
   const [SceneComponent, setSceneComponent] = useState<SplineSceneComponent | null>(null)
 
   useEffect(() => {
+    if (prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {
@@ -316,18 +318,14 @@ export function Hero() {
                   }} 
                 />
                 {/* Instant High-Quality Fallback Sphere */}
-                <img
+                <Image
                   src="/sphere-fallback.png"
                   alt="Interactive 3D Sphere Fallback"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
+                  className="object-contain pointer-events-none select-none"
                   style={{
-                    position: 'absolute',
-                    width: '100%',
-                    height: '100%',
-                    left: 0,
-                    top: 0,
-                    objectFit: 'contain',
-                    pointerEvents: 'none',
-                    userSelect: 'none',
                     animation: 'fallbackSphereFloat 6s ease-in-out infinite',
                   }}
                 />

@@ -9,6 +9,11 @@
  *   const { gsap, ScrollTrigger } = await loadGsap()
  */
 
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 let cached: Promise<{ gsap: typeof import('gsap').gsap; ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger }> | null = null
 
 export function loadGsap() {
