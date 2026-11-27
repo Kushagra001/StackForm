@@ -1,10 +1,17 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
+import { shouldSkipHeavyMotion } from '@/lib/devicePerformance'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Tag } from '@/components/ui/Tag'
+
+function selectScope(scope: string) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('sf:select-scope', { detail: scope }))
+  }
+}
 
 const packages = [
   {
@@ -55,7 +62,7 @@ export function Pricing() {
   const containerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {
@@ -151,6 +158,7 @@ export function Pricing() {
                     variant={isHighlighted ? 'blue' : 'ghost'}
                     size="md"
                     href="#contact"
+                    onClick={() => selectScope(pkg.name)}
                     className="w-full"
                   >
                     Book this sprint →
@@ -183,7 +191,13 @@ export function Pricing() {
                 You keep 100% of the client relationship, branding, and markup; I deliver clean, pixel-perfect code behind the scenes.
               </p>
             </div>
-            <Button variant="blue" size="lg" href="#contact" className="whitespace-nowrap shrink-0">
+            <Button
+              variant="blue"
+              size="lg"
+              href="#contact"
+              onClick={() => selectScope('Agency White-Label')}
+              className="whitespace-nowrap shrink-0"
+            >
               Inquire About White-Label Bench →
             </Button>
           </div>

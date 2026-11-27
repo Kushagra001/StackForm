@@ -1,10 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Mail, MessageCircle } from 'lucide-react'
-import { useEffect, useRef } from 'react'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
+import { shouldSkipHeavyMotion } from '@/lib/devicePerformance'
 import { Button } from '@/components/ui/Button'
+
+const SCOPES = [
+  'Landing Page Sprint',
+  'Business System & Automation',
+  'Custom Funnel & Platform',
+  'Agency White-Label',
+  'General Inquiry',
+] as const
 
 // LinkedIn SVG (not in lucide@latest)
 function LinkedinIcon({ size = 20 }: { size?: number }) {
@@ -17,7 +25,17 @@ function LinkedinIcon({ size = 20 }: { size?: number }) {
 
 function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [scope, setScope] = useState<string>('Landing Page Sprint')
   const [form, setForm] = useState({ name: '', email: '', project: '' })
+
+  useEffect(() => {
+    const onSelectScope = (e: Event) => {
+      const custom = e as CustomEvent<string>
+      if (custom.detail) setScope(custom.detail)
+    }
+    window.addEventListener('sf:select-scope', onSelectScope)
+    return () => window.removeEventListener('sf:select-scope', onSelectScope)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,7 +44,7 @@ function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, scope }),
       })
       if (res.ok) {
         setStatus('success')
@@ -46,28 +64,59 @@ function ContactForm() {
     )
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      {[
-        { name: 'name' as const, placeholder: 'Your name', type: 'text' },
-        { name: 'email' as const, placeholder: 'your@email.com', type: 'email' },
-        { name: 'project' as const, placeholder: 'What are you building?', type: 'text' },
-      ].map(({ name, placeholder, type }) => (
-        <input
-          key={name}
-          type={type}
-          placeholder={placeholder}
-          value={form[name]}
-          onChange={e => setForm(prev => ({ ...prev, [name]: e.target.value }))}
-          required
-          className="w-full rounded-lg px-4 py-3 text-sm text-sf-white placeholder-sf-white-faint outline-none transition-colors"
-          style={{
-            backgroundColor: '#080810',
-            border: '1px solid rgba(240,240,255,0.08)',
-          }}
-          onFocus={e => ((e.target as HTMLInputElement).style.borderColor = '#4f6ef7')}
-          onBlur={e => ((e.target as HTMLInputElement).style.borderColor = 'rgba(240,240,255,0.08)')}
-        />
-      ))}
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <div
+          className="text-sf-white-faint uppercase tracking-wider mb-2"
+          style={{ fontSize: '10px', fontFamily: 'var(--font-jetbrains, monospace)' }}
+        >
+          Project Scope
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {SCOPES.map((item) => {
+            const active = scope === item
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setScope(item)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-mono transition-colors cursor-pointer border ${
+                  active
+                    ? 'border-sf-blue bg-sf-blue/15 text-sf-white'
+                    : 'border-sf-border bg-sf-black text-sf-white-faint hover:text-sf-white-dim hover:border-sf-border-strong'
+                }`}
+              >
+                {item}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {[
+          { name: 'name' as const, placeholder: 'Your name', type: 'text' },
+          { name: 'email' as const, placeholder: 'your@email.com', type: 'email' },
+          { name: 'project' as const, placeholder: 'What are you building? (timeline, goals, links)', type: 'text' },
+        ].map(({ name, placeholder, type }) => (
+          <input
+            key={name}
+            type={type}
+            placeholder={placeholder}
+            value={form[name]}
+            onChange={(e) => setForm((prev) => ({ ...prev, [name]: e.target.value }))}
+            required
+            className="w-full rounded-lg px-4 py-3 text-sm text-sf-white placeholder-sf-white-faint outline-none transition-colors"
+            style={{
+              backgroundColor: '#080810',
+              border: '1px solid rgba(240,240,255,0.08)',
+            }}
+            onFocus={(e) => ((e.target as HTMLInputElement).style.borderColor = '#4f6ef7')}
+            onBlur={(e) => ((e.target as HTMLInputElement).style.borderColor = 'rgba(240,240,255,0.08)')}
+          />
+        ))}
+      </div>
+
       <Button
         type="submit"
         disabled={status === 'submitting'}
@@ -88,19 +137,19 @@ export function Contact() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {
         gsap.from('.contact-content', {
-          y: 80,
+          y: 60,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.75,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: containerRef.current,
             start: 'top 80%',
-          }
+          },
         })
       }, containerRef)
       cleanup = () => ctx.revert()
@@ -179,12 +228,12 @@ export function Contact() {
                 href={href}
                 target={href.startsWith('http') ? '_blank' : undefined}
                 rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className={`group border border-sf-border rounded-xl p-6 transition-all duration-300 ${hoverBorder}`}
+                className={`group border border-sf-border rounded-xl p-6 transition-colors duration-200 ${hoverBorder}`}
                 style={{ backgroundColor: '#0d0d18' }}
-                onMouseEnter={e => {
+                onMouseEnter={(e) => {
                   ;(e.currentTarget as HTMLAnchorElement).style.backgroundColor = hoverBg
                 }}
-                onMouseLeave={e => {
+                onMouseLeave={(e) => {
                   ;(e.currentTarget as HTMLAnchorElement).style.backgroundColor = '#0d0d18'
                 }}
               >
@@ -198,7 +247,7 @@ export function Contact() {
 
           {/* Quick form */}
           <div
-            className="border border-sf-border rounded-2xl p-8"
+            className="border border-sf-border rounded-2xl p-6 sm:p-8"
             style={{ backgroundColor: '#0d0d18' }}
           >
             <p className="text-sm text-sf-white-dim mb-6">

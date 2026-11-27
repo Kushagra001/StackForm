@@ -2,22 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
+import { shouldLoadHeavy3D, shouldSkipHeavyMotion } from '@/lib/devicePerformance'
 import { Button } from '@/components/ui/Button'
-
-// Helper to detect WebGL support
-function detectWebGL(): boolean {
-  if (typeof window === 'undefined') return false
-  try {
-    const canvas = document.createElement('canvas')
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    )
-  } catch {
-    return false
-  }
-}
 
 // Component type for dynamically loaded Spline scene
 type SplineSceneComponent = React.ComponentType<Record<string, never>>
@@ -30,34 +17,32 @@ export function Hero() {
   const ctaRef = useRef<HTMLDivElement>(null)
   const statsRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
-  // Store the lazily imported component in state — null until idle fires
   const [SceneComponent, setSceneComponent] = useState<SplineSceneComponent | null>(null)
+  const [isSceneVisible, setIsSceneVisible] = useState(true)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
-        tl.from(badgeRef.current, { opacity: 0, y: 14, duration: 0.5, delay: 0.15 })
-          .from(headRef.current, { opacity: 0, y: 50, duration: 0.8 }, '-=0.1')
-          .from(subRef.current, { opacity: 0, y: 24, duration: 0.6 }, '-=0.4')
-          .from(ctaRef.current, { opacity: 0, y: 20, duration: 0.5 }, '-=0.3')
-          .from(statsRef.current, { opacity: 0, duration: 0.4 }, '-=0.2')
+        tl.from(badgeRef.current, { opacity: 0, y: 14, duration: 0.5, delay: 0.1 })
+          .from(headRef.current, { opacity: 0, y: 40, duration: 0.7 }, '-=0.1')
+          .from(subRef.current, { opacity: 0, y: 20, duration: 0.5 }, '-=0.35')
+          .from(ctaRef.current, { opacity: 0, y: 16, duration: 0.45 }, '-=0.25')
+          .from(statsRef.current, { opacity: 0, duration: 0.35 }, '-=0.2')
 
-        // Defer 3D sphere/fallback entry animation until it's actually in viewport.
-        // On desktop it triggers immediately; on mobile it triggers gracefully on scroll!
         gsap.from(sceneRef.current, {
           opacity: 0,
           scale: 0.96,
-          duration: 1.0,
+          duration: 0.9,
           ease: 'power2.out',
           scrollTrigger: {
             trigger: sceneRef.current,
             start: 'top 85%',
             toggleActions: 'play none none none',
-          }
+          },
         })
       })
       cleanup = () => ctx.revert()
@@ -66,8 +51,20 @@ export function Hero() {
   }, [])
 
   useEffect(() => {
-    // Only load Spline on desktop devices that support WebGL, and only after browser is idle.
-    // Keeps the heavy Three.js/Spline chunk off unsupported or portrait mobile devices entirely.
+    const el = sceneRef.current
+    if (!el) return
+
+    // Unmount heavy WebGL canvas when user scrolls well past the hero to save GPU cycles
+    const obs = new IntersectionObserver(
+      ([entry]) => setIsSceneVisible(Boolean(entry?.isIntersecting)),
+      { rootMargin: '250px 0px' }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  useEffect(() => {
+    // Only load Spline on capable desktop hardware with real GPU WebGL after idle
     const win = window as unknown as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number
       cancelIdleCallback?: (id: number) => void
@@ -76,8 +73,7 @@ export function Hero() {
     let cancelled = false
     const load = () => {
       if (cancelled) return
-      // Load on all WebGL-supported devices
-      if (detectWebGL()) {
+      if (shouldLoadHeavy3D()) {
         import('@/components/three/SplineHeroScene').then((mod) => {
           if (!cancelled) setSceneComponent(() => mod.SplineHeroScene as SplineSceneComponent)
         })
@@ -142,19 +138,16 @@ export function Hero() {
       />
 
       {/* Main layout */}
-      <div
-        className="relative z-10 grid grid-cols-1 md:grid-cols-2 items-center min-h-screen max-w-350 mx-auto px-6 md:px-12"
-      >
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 items-center min-h-screen max-w-350 mx-auto px-6 md:px-12">
         {/* LEFT — content */}
-        <div ref={contentRef} style={{ paddingTop: '80px', paddingBottom: '80px' }}>
+        <div ref={contentRef} className="pt-24 pb-8 md:py-20">
           {/* Availability badge */}
           <div
             ref={badgeRef}
             className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-8"
             style={{
               borderColor: 'rgba(79,110,247,0.3)',
-              backgroundColor: 'rgba(79,110,247,0.06)',
-              backdropFilter: 'blur(8px)',
+              backgroundColor: 'rgba(79,110,247,0.08)',
               fontSize: '12px',
               letterSpacing: '0.02em',
             }}
@@ -280,42 +273,22 @@ export function Hero() {
         {/* RIGHT — 3D scene */}
         <div
           ref={sceneRef}
-          style={{
-            position: 'relative',
-            height: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          className="relative h-[340px] sm:h-[440px] md:h-screen flex items-center justify-center pb-12 md:pb-0"
         >
           {/* Scene container */}
-          <div
-            style={{
-              position: 'relative',
-              width: '100%',
-              height: '640px',
-            }}
-          >
-            {SceneComponent ? (
+          <div className="relative w-full h-full md:h-[640px]">
+            {SceneComponent && isSceneVisible ? (
               <SceneComponent />
             ) : (
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <div className="absolute inset-0 flex items-center justify-center">
                 {/* Visual grid ambient fallback */}
-                <div 
-                  aria-hidden="true" 
+                <div
+                  aria-hidden="true"
                   style={{
-                    position: 'absolute', 
-                    inset: 0, 
-                    background: 'radial-gradient(circle at 30% 30%, rgba(79,110,247,0.04), transparent 40%)'
-                  }} 
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'radial-gradient(circle at 30% 30%, rgba(79,110,247,0.04), transparent 40%)',
+                  }}
                 />
                 {/* Instant High-Quality Fallback Sphere */}
                 <Image
@@ -324,27 +297,23 @@ export function Hero() {
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   priority
-                  className="object-contain pointer-events-none select-none"
-                  style={{
-                    animation: 'fallbackSphereFloat 6s ease-in-out infinite',
-                  }}
+                  className="object-contain pointer-events-none select-none hero-sphere-float"
                 />
               </div>
             )}
 
             {/* Floating label — top left of scene */}
             <div
+              className="hidden sm:block hero-badge-float-1"
               style={{
                 position: 'absolute',
                 top: '10%',
                 left: '20%',
-                background: 'rgba(13,13,24,0.75)',
-                backdropFilter: 'blur(12px)',
+                background: 'rgba(13,13,24,0.92)',
                 border: '1px solid rgba(79,110,247,0.25)',
                 borderRadius: '12px',
                 padding: '12px 16px',
                 zIndex: 10,
-                animation: 'heroFloat 4s ease-in-out infinite',
               }}
             >
               <div style={{ fontSize: '10px', color: '#686888', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px', fontFamily: 'var(--font-jetbrains, monospace)' }}>
@@ -355,38 +324,36 @@ export function Hero() {
 
             {/* Floating label — bottom right of scene */}
             <div
+              className="hidden sm:block hero-badge-float-2"
               style={{
                 position: 'absolute',
                 bottom: '8%',
                 right: '14%',
-                background: 'rgba(13,13,24,0.75)',
-                backdropFilter: 'blur(12px)',
+                background: 'rgba(13,13,24,0.92)',
                 border: '1px solid rgba(79,110,247,0.25)',
                 borderRadius: '12px',
                 padding: '12px 16px',
                 zIndex: 10,
-                animation: 'heroFloat 5s ease-in-out infinite 1.5s',
               }}
             >
               <div style={{ fontSize: '10px', color: '#686888', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px', fontFamily: 'var(--font-jetbrains, monospace)' }}>
                 Performance
               </div>
-              <div style={{ fontSize: '13px', color: '#c5c5e0', fontWeight: 500 }}>100 Lighthouse Score</div>
+              <div style={{ fontSize: '13px', color: '#c5c5e0', fontWeight: 500 }}>95+ PageSpeed Target</div>
             </div>
 
             {/* Floating label — top right */}
             <div
+              className="hidden sm:block hero-badge-float-3"
               style={{
                 position: 'absolute',
                 top: '35%',
                 right: '0%',
-                background: 'rgba(13,13,24,0.75)',
-                backdropFilter: 'blur(12px)',
+                background: 'rgba(13,13,24,0.92)',
                 border: '1px solid rgba(79,110,247,0.25)',
                 borderRadius: '12px',
                 padding: '12px 16px',
                 zIndex: 10,
-                animation: 'heroFloat 4.5s ease-in-out infinite 0.8s',
               }}
             >
               <div style={{ fontSize: '10px', color: '#686888', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px', fontFamily: 'var(--font-jetbrains, monospace)' }}>
@@ -400,7 +367,7 @@ export function Hero() {
 
       {/* Scroll indicator */}
       <div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
+        className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-2"
         style={{ opacity: 0.45 }}
       >
         <span style={{ fontSize: '10px', letterSpacing: '0.1em', color: '#686888', textTransform: 'uppercase', fontFamily: 'var(--font-jetbrains, monospace)' }}>
@@ -429,9 +396,11 @@ export function Hero() {
           0%, 100% { opacity: 0.4; transform: scaleY(1); }
           50% { opacity: 1; transform: scaleY(1.1); }
         }
-        @keyframes heroPulse {
-          0%, 100% { opacity: 1; box-shadow: 0 0 6px #4ade80; }
-          50% { opacity: 0.4; box-shadow: 0 0 10px #4ade80; }
+        @media (min-width: 768px) {
+          .hero-sphere-float { animation: fallbackSphereFloat 6s ease-in-out infinite; }
+          .hero-badge-float-1 { animation: heroFloat 4s ease-in-out infinite; }
+          .hero-badge-float-2 { animation: heroFloat 5s ease-in-out infinite 1.5s; }
+          .hero-badge-float-3 { animation: heroFloat 4.5s ease-in-out infinite 0.8s; }
         }
       `}</style>
     </section>

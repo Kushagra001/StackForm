@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
+import { shouldSkipHeavyMotion } from '@/lib/devicePerformance'
 
 const clients = [
   'SaaS startups',
@@ -15,18 +16,43 @@ const clients = [
 ]
 
 export function LogoTicker() {
+  const sectionRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const section = sectionRef.current
     const track = trackRef.current
-    if (!track || prefersReducedMotion()) return
+    if (!section || !track || shouldSkipHeavyMotion()) return
+
     let cleanup: (() => void) | undefined
+    let obs: IntersectionObserver | undefined
+
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {
-        gsap.to(track, { xPercent: -50, duration: 20, ease: 'none', repeat: -1 })
+        const tween = gsap.to(track, {
+          xPercent: -50,
+          duration: 20,
+          ease: 'none',
+          repeat: -1,
+          paused: true,
+        })
+
+        // Pause infinite marquee whenever off-screen to avoid idle main-thread/GPU work
+        obs = new IntersectionObserver(
+          ([entry]) => {
+            if (entry?.isIntersecting) tween.play()
+            else tween.pause()
+          },
+          { threshold: 0.05 }
+        )
+        obs.observe(section)
       })
-      cleanup = () => ctx.revert()
+      cleanup = () => {
+        obs?.disconnect()
+        ctx.revert()
+      }
     })
+
     return () => cleanup?.()
   }, [])
 
@@ -34,6 +60,7 @@ export function LogoTicker() {
 
   return (
     <div
+      ref={sectionRef}
       className="py-8 overflow-hidden border-y border-sf-border"
       style={{ backgroundColor: '#0d0d18' }}
     >

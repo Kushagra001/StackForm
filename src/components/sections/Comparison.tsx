@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
+import { shouldSkipHeavyMotion } from '@/lib/devicePerformance'
 import { Check, X } from 'lucide-react'
 
 const comparisons = [
@@ -15,7 +16,7 @@ export function Comparison() {
   const containerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

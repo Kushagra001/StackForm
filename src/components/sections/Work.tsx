@@ -4,7 +4,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ExternalLink } from 'lucide-react'
 import { Tag } from '@/components/ui/Tag'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
+import { shouldSkipHeavyMotion } from '@/lib/devicePerformance'
 import { getProjectEnhancement, resolveLiveDemoUrl } from '@/lib/projectEnhancements'
 import { useEffect, useRef, useState } from 'react'
 // Dynamically import `urlFor` at runtime to avoid bundling Sanity client
@@ -272,8 +273,7 @@ function ProjectCard({
           rel="noopener noreferrer"
           className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center gap-1.5 rounded-full px-3 py-1 z-20 hover:scale-105"
           style={{
-            backgroundColor: 'rgba(13,13,24,0.8)',
-            backdropFilter: 'blur(8px)',
+            backgroundColor: 'rgba(13,13,24,0.92)',
             border: '1px solid rgba(240,240,255,0.08)',
             fontSize: '10px',
             color: '#f0f0ff',
@@ -296,7 +296,7 @@ export function Work({ projects: dynamicProjects }: { projects?: UnifiedProject[
     : fallbackProjects
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
+    if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

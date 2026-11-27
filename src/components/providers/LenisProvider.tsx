@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/lib/gsap";
+import { shouldUseSmoothScroll } from "@/lib/devicePerformance";
 
 export function LenisProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    // Use native compositor scrolling on mobile, touch, and low-end hardware.
+    if (!shouldUseSmoothScroll()) return;
 
     let rafId: number | undefined;
     let cancelled = false;
@@ -15,7 +16,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     import("lenis").then(({ default: Lenis }) => {
       if (cancelled) return;
       lenisInstance = new Lenis({
-        duration: 1.2,
+        duration: 1.1,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: "vertical",
         gestureOrientation: "vertical",

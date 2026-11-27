@@ -44,10 +44,6 @@ export function Footer() {
       className="relative pt-24 pb-12 border-t border-sf-border overflow-hidden"
       style={{ backgroundColor: '#05050b' }}
     >
-      {/* Absolute Radial Gradient Glow */}
-      <div className="absolute right-[-5%] bottom-[-5%] w-[450px] h-[450px] bg-sf-blue/5 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute left-[-10%] top-[-10%] w-[350px] h-[350px] bg-indigo-500/5 rounded-full blur-[100px] pointer-events-none" />
-
       <div className="max-w-6xl mx-auto px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16">
           

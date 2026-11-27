@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, RefObject } from "react";
-import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
+import { loadGsap } from "@/lib/gsap";
+import { shouldSkipHeavyMotion } from "@/lib/devicePerformance";
 
 interface UseRevealOptions {
   y?: number;
@@ -26,7 +27,7 @@ export function useReveal<T extends HTMLElement>(
   } = options;
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (shouldSkipHeavyMotion()) return;
     const el = ref.current;
     if (!el) return;
 

@@ -46,6 +46,10 @@ export async function POST(request: NextRequest) {
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim() : "";
     const project = typeof body?.project === "string" ? body.project.trim() : "";
+    const scope =
+      typeof body?.scope === "string" && body.scope.trim().length > 0
+        ? body.scope.trim().slice(0, 80)
+        : "General Inquiry";
 
     if (!name || !email || !project) {
       return NextResponse.json(
@@ -67,12 +71,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (!process.env.RESEND_API_KEY) {
-      console.log("Contact form submission:", { name, email, project });
+      console.log("Contact form submission:", { name, email, scope, project });
       return NextResponse.json({ ok: true });
     }
 
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
+    const safeScope = escapeHtml(scope);
     const safeProject = escapeHtml(project).replace(/\n/g, "<br />");
     const mailtoHref = `mailto:${encodeURIComponent(email)}`;
     const resend = new Resend(process.env.RESEND_API_KEY);
@@ -82,11 +87,15 @@ export async function POST(request: NextRequest) {
       resend.emails.send({
         from: "StackForm <contact@stack-form.dev>",
         to: ["hello@stack-form.dev"],
-        subject: `New project inquiry from ${name.replace(/[\r\n]+/g, " ")}`,
+        subject: `New ${scope.replace(/[\r\n]+/g, " ")} inquiry from ${name.replace(/[\r\n]+/g, " ")}`,
         html: `
           <div style="font-family: monospace; background: #080810; color: #f0f0ff; padding: 32px; border-radius: 12px;">
             <h2 style="color: #4f6ef7; margin: 0 0 24px;">New project inquiry</h2>
             <table style="border-collapse: collapse; width: 100%;">
+              <tr>
+                <td style="color: #8888aa; padding: 8px 0; width: 80px;">Scope</td>
+                <td style="color: #4f6ef7; padding: 8px 0;">${safeScope}</td>
+              </tr>
               <tr>
                 <td style="color: #8888aa; padding: 8px 0; width: 80px;">Name</td>
                 <td style="color: #f0f0ff; padding: 8px 0;">${safeName}</td>

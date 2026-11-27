@@ -4,14 +4,20 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { CopyEmail } from '@/components/ui/CopyEmail'
-
 import { Logo } from '@/components/ui/Logo'
 
 const navLinks = [
   { label: 'Work', href: '#work', section: 'work' },
   { label: 'Services', href: '#services', section: 'services' },
+  { label: 'Pricing', href: '#pricing', section: 'pricing' },
   { label: 'About', href: '#about', section: 'about' },
   { label: 'Contact', href: '#contact', section: 'contact' },
+]
+
+const mobileLinks = [
+  { label: 'Work', href: '#work' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Contact', href: '#contact' },
 ]
 
 export function Nav() {
@@ -22,24 +28,22 @@ export function Nav() {
   const isHome = pathname === '/'
 
   useEffect(() => {
-    // Scroll → background
     const handleScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll, { passive: true })
 
-    // IntersectionObserver → active nav link
-    const sections = navLinks.map(({ section }) =>
-      document.getElementById(section)
-    ).filter(Boolean) as HTMLElement[]
+    const sections = navLinks
+      .map(({ section }) => document.getElementById(section))
+      .filter(Boolean) as HTMLElement[]
 
     const obs = new IntersectionObserver(
       (entries) => {
-        entries.forEach(entry => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id)
         })
       },
       { threshold: 0.3 }
     )
-    sections.forEach(el => obs.observe(el))
+    sections.forEach((el) => obs.observe(el))
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
@@ -50,21 +54,22 @@ export function Nav() {
   return (
     <nav
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 h-16 transition-all duration-300"
+      className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 sm:px-8 h-16 transition-colors duration-300 ${
+        scrolled ? 'md:backdrop-blur-md' : ''
+      }`}
       style={{
-        background: scrolled ? 'rgba(8,8,16,0.85)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(12px)' : 'none',
+        background: scrolled ? 'rgba(8,8,16,0.92)' : 'transparent',
         borderBottom: scrolled
           ? '1px solid rgba(240,240,255,0.08)'
           : '1px solid transparent',
       }}
     >
       {/* Logo */}
-      <Link href="/" className="group">
+      <Link href="/" className="group shrink-0">
         <Logo size={28} />
       </Link>
 
-      {/* Nav links */}
+      {/* Desktop Nav links */}
       <div className="hidden md:flex items-center gap-8">
         {navLinks.map(({ label, href, section }) => {
           const absoluteHref = isHome ? href : `/${href}`
@@ -95,13 +100,21 @@ export function Nav() {
             style={{ color: '#c5c5e0' }}
           />
         </div>
-        <Link
-          href={isHome ? '#contact' : '/#contact'}
-          className="md:hidden text-sf-white-dim hover:text-sf-white text-sm transition-colors font-medium"
-          style={{ color: '#c5c5e0' }}
-        >
-          Get in touch
-        </Link>
+        <div className="flex md:hidden items-center gap-4">
+          {mobileLinks.map(({ label, href }) => (
+            <Link
+              key={label}
+              href={isHome ? href : `/${href}`}
+              className={`text-xs font-medium transition-colors ${
+                label === 'Contact'
+                  ? 'text-sf-blue hover:text-sf-white'
+                  : 'text-sf-white-dim hover:text-sf-white'
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
       </div>
     </nav>
   )
