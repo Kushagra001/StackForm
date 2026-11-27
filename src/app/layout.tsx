@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { LenisProvider } from "@/components/providers/LenisProvider";
 import { BlobCursor } from "@/components/ui/BlobCursor";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const inter = localFont({
+  src: "../../public/fonts/Inter-Variable.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400"],
+const jetbrainsMono = localFont({
+  src: "../../public/fonts/JetBrainsMono-Regular.woff2",
+  weight: "400",
+  style: "normal",
   variable: "--font-jetbrains",
   display: "swap",
 });
@@ -23,6 +24,8 @@ const jetbrainsMono = JetBrains_Mono({
 // Cal Sans — local display font
 const calSans = localFont({
   src: "../../public/fonts/CalSans-SemiBold.woff2",
+  weight: "600",
+  style: "normal",
   variable: "--font-cal",
   display: "swap",
   preload: true,
