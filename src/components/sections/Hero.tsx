@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { shouldLoadHeavy3D } from '@/lib/devicePerformance'
 import { Button } from '@/components/ui/Button'
 
-type SplineSceneComponent = React.ComponentType<Record<string, never>>
+type SplineSceneComponent = React.ComponentType<{ paused?: boolean }>
 
 export function Hero() {
   const sceneRef = useRef<HTMLDivElement>(null)
@@ -242,7 +242,7 @@ export function Hero() {
                   pointerEvents: isSceneVisible ? 'auto' : 'none',
                 }}
               >
-                <SceneComponent />
+                <SceneComponent paused={!isSceneVisible} />
               </div>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
@@ -361,15 +361,15 @@ export function Hero() {
           50% { transform: translateY(-8px); }
         }
         @keyframes fallbackSphereFloat {
-          0%, 100% { transform: translateY(0px) rotate(0deg) scale(1.0); }
-          50% { transform: translateY(-10px) rotate(2deg) scale(1.02); }
+          0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+          50% { transform: translateY(-10px) rotate(3deg) scale(1.025); }
         }
         @keyframes scrollPulse {
           0%, 100% { opacity: 0.4; transform: scaleY(1); }
           50% { opacity: 1; transform: scaleY(1.1); }
         }
+        .hero-sphere-float { animation: fallbackSphereFloat 5.5s ease-in-out infinite; }
         @media (min-width: 768px) {
-          .hero-sphere-float { animation: fallbackSphereFloat 6s ease-in-out infinite; }
           .hero-badge-float-1 { animation: heroFloat 4s ease-in-out infinite; }
           .hero-badge-float-2 { animation: heroFloat 5s ease-in-out infinite 1.5s; }
           .hero-badge-float-3 { animation: heroFloat 4.5s ease-in-out infinite 0.8s; }
