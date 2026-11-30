@@ -65,13 +65,13 @@ export function Pricing() {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.from('.pricing-heading', {
           scrollTrigger: {
             trigger: '.pricing-heading',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
           y: 20,
@@ -82,7 +82,7 @@ export function Pricing() {
         gsap.from('.pricing-tier-card', {
           scrollTrigger: {
             trigger: '.pricing-grid',
-            start: 'top 82%',
+            start: 'top 96%',
             once: true,
           },
           y: 28,
@@ -94,7 +94,7 @@ export function Pricing() {
         gsap.from('.agency-whitelabel-card', {
           scrollTrigger: {
             trigger: '.agency-whitelabel-card',
-            start: 'top 88%',
+            start: 'top 96%',
             once: true,
           },
           y: 24,
@@ -103,6 +103,7 @@ export function Pricing() {
           ease: 'power3.out',
         })
       }, containerRef)
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {

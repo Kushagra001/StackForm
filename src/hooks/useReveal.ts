@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, RefObject } from "react";
 import { loadGsap } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/devicePerformance";
 
 interface UseRevealOptions {
   y?: number;
@@ -23,11 +22,10 @@ export function useReveal<T extends HTMLElement>(
     duration = 0.7,
     stagger = 0.1,
     delay = 0,
-    threshold = 0.12,
+    threshold = 0.04,
   } = options;
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
     const el = ref.current;
     if (!el) return;
 
@@ -35,7 +33,7 @@ export function useReveal<T extends HTMLElement>(
 
     let cleanup: (() => void) | undefined;
     let cancelled = false;
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return;
       const ctx = gsap.context(() => {
         gsap.fromTo(
@@ -56,6 +54,7 @@ export function useReveal<T extends HTMLElement>(
           }
         );
       });
+      ScrollTrigger.refresh();
       cleanup = () => ctx.revert();
     });
 

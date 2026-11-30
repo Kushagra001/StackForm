@@ -3,13 +3,12 @@
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { useEffect, useRef } from 'react'
-import { loadGsap, prefersReducedMotion } from '@/lib/gsap'
+import { loadGsap } from '@/lib/gsap'
 
 export default function NotFound() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (prefersReducedMotion()) return
     let cleanup: (() => void) | undefined
     loadGsap().then(({ gsap }) => {
       const ctx = gsap.context(() => {

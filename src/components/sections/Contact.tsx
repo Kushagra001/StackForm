@@ -140,7 +140,7 @@ export function Contact() {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.from('.contact-content', {
@@ -150,11 +150,12 @@ export function Contact() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: containerRef.current,
-            start: 'top 88%',
+            start: 'top 96%',
             once: true,
           },
         })
       }, containerRef)
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {

@@ -67,7 +67,7 @@ export function SplineHeroScene({
         console.warn('Spline load timed out. Falling back to static image.')
         setTimedOut(true)
       }
-    }, 5000)
+    }, 9000)
 
     const app = new Application(canvas, { renderMode: 'continuous' })
     appRef.current = app
@@ -123,8 +123,7 @@ export function SplineHeroScene({
 
         setLoaded(true)
 
-        if (prefersReducedMotion()) return
-
+        const disableParallax = prefersReducedMotion()
         let lastTime = performance.now()
         let angle = 0
         let smoothPtrX = 0
@@ -139,8 +138,10 @@ export function SplineHeroScene({
           const base = baseRotationRef.current
           if (obj && base && !pausedRef.current) {
             angle += dt * 0.45
-            smoothPtrX += (pointerRef.current.x - smoothPtrX) * 0.06
-            smoothPtrY += (pointerRef.current.y - smoothPtrY) * 0.06
+            if (!disableParallax) {
+              smoothPtrX += (pointerRef.current.x - smoothPtrX) * 0.06
+              smoothPtrY += (pointerRef.current.y - smoothPtrY) * 0.06
+            }
 
             obj.rotation.y = base.y + angle + smoothPtrX * 0.3
             obj.rotation.x = base.x + Math.sin(angle * 1.4) * 0.14 + smoothPtrY * 0.2

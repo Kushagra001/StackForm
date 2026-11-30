@@ -299,7 +299,7 @@ export function Work({ projects: dynamicProjects }: { projects?: UnifiedProject[
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         const cards = gsap.utils.toArray<HTMLElement>('.work-cards > *')
@@ -312,12 +312,13 @@ export function Work({ projects: dynamicProjects }: { projects?: UnifiedProject[
             ease: 'power3.out',
             scrollTrigger: {
               trigger: card,
-              start: 'top 88%',
+              start: 'top 96%',
               once: true,
             },
           })
         })
       }, containerRef)
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {

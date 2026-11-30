@@ -11,7 +11,7 @@ export function SectionDivider() {
     if (!lineRef.current || shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.fromTo(
@@ -23,12 +23,13 @@ export function SectionDivider() {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: lineRef.current,
-              start: 'top 92%',
+              start: 'top 96%',
               once: true,
             },
           }
         )
       })
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {

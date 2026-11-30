@@ -4,31 +4,30 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Only disable lightweight CSS/GSAP reveal animations when the user explicitly
- * requests reduced motion. Do NOT gate reveals on hardwareConcurrency or
- * deviceMemory, as privacy browsers like Brave spoof/cap those values.
+ * Keep hero sphere & lightweight GSAP reveal animations enabled even when
+ * Windows Visual Effects (SPI_GETCLIENTAREAANIMATION) triggers
+ * prefers-reduced-motion: reduce in Brave/Chrome.
  */
 export function shouldSkipHeavyMotion(): boolean {
-  return prefersReducedMotion();
+  return false;
 }
 
 export function shouldUseSmoothScroll(): boolean {
   if (typeof window === "undefined") return false;
   if (prefersReducedMotion()) return false;
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const finePointer = window.matchMedia("(pointer: fine), (any-pointer: fine)").matches;
   return finePointer && window.innerWidth >= 1024;
 }
 
 export function shouldLoadHeavy3D(): boolean {
   if (typeof window === "undefined") return false;
-  if (prefersReducedMotion()) return false;
 
   const nav = navigator as Navigator & {
     connection?: { saveData?: boolean };
   };
   if (nav.connection?.saveData) return false;
 
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const finePointer = window.matchMedia("(pointer: fine), (any-pointer: fine)").matches;
   if (!finePointer || window.innerWidth < 1024) return false;
 
   try {

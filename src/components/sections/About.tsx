@@ -118,7 +118,7 @@ export function About() {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.from('.about-heading', {
@@ -128,7 +128,7 @@ export function About() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-heading',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
         })
@@ -140,7 +140,7 @@ export function About() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-guarantees',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
         })
@@ -152,7 +152,7 @@ export function About() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-metrics',
-            start: 'top 88%',
+            start: 'top 96%',
             once: true,
           },
         })
@@ -164,7 +164,7 @@ export function About() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-profile',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
         })
@@ -175,11 +175,12 @@ export function About() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-profile',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
         })
       }, containerRef)
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {

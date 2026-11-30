@@ -210,7 +210,7 @@ export function Services() {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.from('.services-header', {
@@ -220,7 +220,7 @@ export function Services() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.services-header',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
         })
@@ -232,11 +232,12 @@ export function Services() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.services-grid',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
         })
       }, containerRef)
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {

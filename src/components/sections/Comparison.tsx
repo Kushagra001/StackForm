@@ -19,13 +19,13 @@ export function Comparison() {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
     let cancelled = false
-    loadGsap().then(({ gsap }) => {
+    loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.from('.comp-heading', {
           scrollTrigger: {
             trigger: '.comp-heading',
-            start: 'top 85%',
+            start: 'top 96%',
             once: true,
           },
           y: 20,
@@ -36,7 +36,7 @@ export function Comparison() {
         gsap.from('.comp-row', {
           scrollTrigger: {
             trigger: '.comp-row',
-            start: 'top 88%',
+            start: 'top 96%',
             once: true,
           },
           y: 18,
@@ -46,6 +46,7 @@ export function Comparison() {
           ease: 'power3.out',
         })
       }, containerRef)
+      ScrollTrigger.refresh()
       cleanup = () => ctx.revert()
     })
     return () => {
