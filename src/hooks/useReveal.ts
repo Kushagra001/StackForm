@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, RefObject } from "react";
 import { loadGsap } from "@/lib/gsap";
-import { shouldSkipHeavyMotion } from "@/lib/devicePerformance";
+import { prefersReducedMotion } from "@/lib/devicePerformance";
 
 interface UseRevealOptions {
   y?: number;
@@ -18,23 +18,25 @@ export function useReveal<T extends HTMLElement>(
 ): RefObject<T | null> {
   const ref = useRef<T | null>(null);
   const {
-    y = 40,
+    y = 28,
     opacity = 0,
-    duration = 0.8,
+    duration = 0.7,
     stagger = 0.1,
     delay = 0,
-    threshold = 0.1,
+    threshold = 0.12,
   } = options;
 
   useEffect(() => {
-    if (shouldSkipHeavyMotion()) return;
+    if (prefersReducedMotion()) return;
     const el = ref.current;
     if (!el) return;
 
     const children = el.children.length > 0 ? Array.from(el.children) : [el];
 
     let cleanup: (() => void) | undefined;
+    let cancelled = false;
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return;
       const ctx = gsap.context(() => {
         gsap.fromTo(
           children,
@@ -49,7 +51,7 @@ export function useReveal<T extends HTMLElement>(
             scrollTrigger: {
               trigger: el,
               start: `top ${(1 - threshold) * 100}%`,
-              toggleActions: "play none none none",
+              once: true,
             },
           }
         );
@@ -57,7 +59,10 @@ export function useReveal<T extends HTMLElement>(
       cleanup = () => ctx.revert();
     });
 
-    return () => cleanup?.();
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, [y, opacity, duration, stagger, delay, threshold]);
 
   return ref;

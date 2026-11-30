@@ -18,33 +18,40 @@ export function Comparison() {
   useEffect(() => {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
-        gsap.from('.comp-row', {
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 75%',
-          },
-          y: 20,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: 'power3.out',
-        })
         gsap.from('.comp-heading', {
           scrollTrigger: {
-            trigger: containerRef.current,
+            trigger: '.comp-heading',
             start: 'top 85%',
+            once: true,
           },
           y: 20,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.65,
+          ease: 'power3.out',
+        })
+        gsap.from('.comp-row', {
+          scrollTrigger: {
+            trigger: '.comp-row',
+            start: 'top 88%',
+            once: true,
+          },
+          y: 18,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.08,
           ease: 'power3.out',
         })
       }, containerRef)
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   return (

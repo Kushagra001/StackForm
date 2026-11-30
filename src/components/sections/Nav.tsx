@@ -28,9 +28,17 @@ export function Nav() {
   const isHome = pathname === '/'
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
+    const handleScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 20)
+      if (y < 320) {
+        setActive('')
+      }
+    }
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
 
+    const hero = document.getElementById('hero')
     const sections = navLinks
       .map(({ section }) => document.getElementById(section))
       .filter(Boolean) as HTMLElement[]
@@ -38,18 +46,25 @@ export function Nav() {
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
+          if (!entry.isIntersecting) return
+          if (entry.target.id === 'hero') {
+            setActive('')
+          } else {
+            setActive(entry.target.id)
+          }
         })
       },
-      { threshold: 0.3 }
+      { threshold: 0.25 }
     )
+
+    if (hero) obs.observe(hero)
     sections.forEach((el) => obs.observe(el))
 
     return () => {
       window.removeEventListener('scroll', handleScroll)
       obs.disconnect()
     }
-  }, [])
+  }, [pathname])
 
   return (
     <nav

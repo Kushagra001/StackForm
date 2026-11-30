@@ -117,62 +117,82 @@ export function About() {
   useEffect(() => {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
-        gsap.from('.about-left', {
-          x: -30,
+        gsap.from('.about-heading', {
+          y: 22,
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
+          duration: 0.65,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
+            trigger: '.about-heading',
+            start: 'top 85%',
+            once: true,
           },
         })
         gsap.from('.about-card', {
           y: 24,
           opacity: 0,
-          duration: 0.7,
+          duration: 0.65,
           stagger: 0.1,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-guarantees',
             start: 'top 85%',
-          },
-        })
-        gsap.from('.about-right', {
-          x: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.about-profile',
-            start: 'top 85%',
+            once: true,
           },
         })
         gsap.from('.about-metrics > div', {
           y: 20,
           opacity: 0,
-          duration: 0.6,
-          stagger: 0.1,
+          duration: 0.55,
+          stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.about-metrics',
+            start: 'top 88%',
+            once: true,
+          },
+        })
+        gsap.from('.about-profile-left', {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.about-profile',
             start: 'top 85%',
+            once: true,
+          },
+        })
+        gsap.from('.about-right', {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.about-profile',
+            start: 'top 85%',
+            once: true,
           },
         })
       }, containerRef)
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   return (
     <section id="about" ref={containerRef} className="pt-20 pb-12" style={{ backgroundColor: '#080810' }}>
       <div className="max-w-5xl mx-auto px-8">
         {/* ROW 1 — Standard Heading */}
-        <div className="mb-14 about-left">
+        <div className="mb-14 about-heading">
           <p
             className="text-sf-blue mb-4 uppercase tracking-widest"
             style={{ fontSize: '10px', fontFamily: 'var(--font-jetbrains, monospace)' }}
@@ -270,7 +290,7 @@ export function About() {
         {/* ROW 4 — Engineer Profile + Terminal */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start about-profile">
           {/* Col 1: Avatar */}
-          <div className="flex flex-col items-center md:items-start gap-4 about-left self-start">
+          <div className="flex flex-col items-center md:items-start gap-4 about-profile-left self-start">
             <AbstractAvatar />
             <div>
               <div
@@ -294,7 +314,7 @@ export function About() {
 
           {/* Col 2: Short copy */}
           <div
-            className="space-y-4 text-sf-white-dim leading-relaxed about-left mt-0 pt-0 self-start"
+            className="space-y-4 text-sf-white-dim leading-relaxed about-profile-left mt-0 pt-0 self-start"
             style={{ fontSize: '14px' }}
           >
             <p>

@@ -64,29 +64,57 @@ export function Pricing() {
   useEffect(() => {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
-        gsap.from('.pricing-card', {
+        gsap.from('.pricing-heading', {
           scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 75%',
+            trigger: '.pricing-heading',
+            start: 'top 85%',
+            once: true,
           },
-          y: 30,
+          y: 20,
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.15,
+          duration: 0.6,
+          ease: 'power3.out',
+        })
+        gsap.from('.pricing-tier-card', {
+          scrollTrigger: {
+            trigger: '.pricing-grid',
+            start: 'top 82%',
+            once: true,
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power3.out',
+        })
+        gsap.from('.agency-whitelabel-card', {
+          scrollTrigger: {
+            trigger: '.agency-whitelabel-card',
+            start: 'top 88%',
+            once: true,
+          },
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
           ease: 'power3.out',
         })
       }, containerRef)
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   return (
     <section ref={containerRef} id="pricing" className="py-32" style={{ backgroundColor: '#080810' }}>
       <div className="max-w-6xl mx-auto px-8">
-        <div className="text-center mb-20 pricing-card">
+        <div className="text-center mb-20 pricing-heading">
           <p
             className="text-sf-blue mb-4 uppercase tracking-widest"
             style={{ fontSize: '10px', fontFamily: 'var(--font-jetbrains, monospace)' }}
@@ -104,13 +132,13 @@ export function Pricing() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch pricing-grid">
           {packages.map((pkg) => {
             const isHighlighted = pkg.name === 'Business System & Automation'
             return (
               <div
                 key={pkg.name}
-                className={`pricing-card relative rounded-2xl p-8 border flex flex-col ${
+                className={`pricing-tier-card relative rounded-2xl p-8 border flex flex-col ${
                   isHighlighted
                     ? 'border-sf-blue/50 bg-sf-blue/5'
                     : 'border-sf-border bg-[#0d0d18]'

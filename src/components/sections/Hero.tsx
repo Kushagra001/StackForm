@@ -2,59 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { loadGsap } from '@/lib/gsap'
-import { shouldLoadHeavy3D, shouldSkipHeavyMotion } from '@/lib/devicePerformance'
+import { shouldLoadHeavy3D } from '@/lib/devicePerformance'
 import { Button } from '@/components/ui/Button'
 
-// Component type for dynamically loaded Spline scene
 type SplineSceneComponent = React.ComponentType<Record<string, never>>
 
 export function Hero() {
-  const contentRef = useRef<HTMLDivElement>(null)
-  const badgeRef = useRef<HTMLDivElement>(null)
-  const headRef = useRef<HTMLHeadingElement>(null)
-  const subRef = useRef<HTMLParagraphElement>(null)
-  const ctaRef = useRef<HTMLDivElement>(null)
-  const statsRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
   const [SceneComponent, setSceneComponent] = useState<SplineSceneComponent | null>(null)
   const [isSceneVisible, setIsSceneVisible] = useState(true)
 
   useEffect(() => {
-    if (shouldSkipHeavyMotion()) return
-    let cleanup: (() => void) | undefined
-    loadGsap().then(({ gsap }) => {
-      const ctx = gsap.context(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-
-        tl.from(badgeRef.current, { opacity: 0, y: 14, duration: 0.5, delay: 0.1 })
-          .from(headRef.current, { opacity: 0, y: 40, duration: 0.7 }, '-=0.1')
-          .from(subRef.current, { opacity: 0, y: 20, duration: 0.5 }, '-=0.35')
-          .from(ctaRef.current, { opacity: 0, y: 16, duration: 0.45 }, '-=0.25')
-          .from(statsRef.current, { opacity: 0, duration: 0.35 }, '-=0.2')
-
-        gsap.from(sceneRef.current, {
-          opacity: 0,
-          scale: 0.96,
-          duration: 0.9,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: sceneRef.current,
-            start: 'top 85%',
-            toggleActions: 'play none none none',
-          },
-        })
-      })
-      cleanup = () => ctx.revert()
-    })
-    return () => cleanup?.()
-  }, [])
-
-  useEffect(() => {
     const el = sceneRef.current
     if (!el) return
 
-    // Unmount heavy WebGL canvas when user scrolls well past the hero to save GPU cycles
     const obs = new IntersectionObserver(
       ([entry]) => setIsSceneVisible(Boolean(entry?.isIntersecting)),
       { rootMargin: '250px 0px' }
@@ -64,7 +25,6 @@ export function Hero() {
   }, [])
 
   useEffect(() => {
-    // Only load Spline on capable desktop hardware with real GPU WebGL after idle
     const win = window as unknown as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number
       cancelIdleCallback?: (id: number) => void
@@ -81,13 +41,13 @@ export function Hero() {
     }
 
     if (typeof win.requestIdleCallback === 'function') {
-      const id = win.requestIdleCallback(load, { timeout: 1500 })
+      const id = win.requestIdleCallback(load, { timeout: 1200 })
       return () => {
         cancelled = true
         if (win.cancelIdleCallback) win.cancelIdleCallback(id)
       }
     }
-    const t = setTimeout(load, 1500)
+    const t = setTimeout(load, 1200)
     return () => {
       cancelled = true
       clearTimeout(t)
@@ -139,12 +99,11 @@ export function Hero() {
 
       {/* Main layout */}
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 items-center min-h-screen max-w-350 mx-auto px-6 md:px-12">
-        {/* LEFT — content */}
-        <div ref={contentRef} className="pt-24 pb-8 md:py-20">
+        {/* LEFT — content (immediate CSS entrance, no JS load flicker) */}
+        <div className="pt-24 pb-8 md:py-20">
           {/* Availability badge */}
           <div
-            ref={badgeRef}
-            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-8"
+            className="hero-enter-1 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 mb-8"
             style={{
               borderColor: 'rgba(79,110,247,0.3)',
               backgroundColor: 'rgba(79,110,247,0.08)',
@@ -158,7 +117,7 @@ export function Hero() {
 
           {/* Headline */}
           <h1
-            ref={headRef}
+            className="hero-enter-2"
             style={{
               fontFamily: 'var(--font-cal), var(--font-inter), system-ui, sans-serif',
               fontSize: 'clamp(40px, 4.2vw, 78px)',
@@ -184,7 +143,7 @@ export function Hero() {
 
           {/* Subtext */}
           <p
-            ref={subRef}
+            className="hero-enter-3"
             style={{
               fontSize: '17px',
               lineHeight: '1.7',
@@ -199,7 +158,7 @@ export function Hero() {
           </p>
 
           {/* CTAs */}
-          <div ref={ctaRef} style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '52px' }}>
+          <div className="hero-enter-4" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '52px' }}>
             <Button variant="blue" size="lg" href="#work">
               See the work
             </Button>
@@ -210,13 +169,12 @@ export function Hero() {
 
           {/* Stats row */}
           <div
-            ref={statsRef}
+            className="hero-enter-5"
             style={{
               paddingTop: '28px',
               borderTop: '1px solid rgba(240,240,255,0.07)',
             }}
           >
-            {/* Status Header */}
             <div
               style={{
                 display: 'flex',
@@ -240,7 +198,6 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Dashboard Box */}
             <div
               style={{
                 backgroundColor: '#0d0d18',
@@ -277,11 +234,18 @@ export function Hero() {
         >
           {/* Scene container */}
           <div className="relative w-full h-full md:h-[640px]">
-            {SceneComponent && isSceneVisible ? (
-              <SceneComponent />
+            {SceneComponent ? (
+              <div
+                className="w-full h-full"
+                style={{
+                  visibility: isSceneVisible ? 'visible' : 'hidden',
+                  pointerEvents: isSceneVisible ? 'auto' : 'none',
+                }}
+              >
+                <SceneComponent />
+              </div>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                {/* Visual grid ambient fallback */}
                 <div
                   aria-hidden="true"
                   style={{
@@ -290,7 +254,6 @@ export function Hero() {
                     background: 'radial-gradient(circle at 30% 30%, rgba(79,110,247,0.04), transparent 40%)',
                   }}
                 />
-                {/* Instant High-Quality Fallback Sphere */}
                 <Image
                   src="/sphere-fallback.png"
                   alt="Interactive 3D Sphere Fallback"
@@ -384,6 +347,15 @@ export function Hero() {
       </div>
 
       <style>{`
+        @keyframes heroEnter {
+          from { opacity: 0; transform: translateY(18px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-enter-1 { animation: heroEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+        .hero-enter-2 { animation: heroEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+        .hero-enter-3 { animation: heroEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+        .hero-enter-4 { animation: heroEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+        .hero-enter-5 { animation: heroEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both; }
         @keyframes heroFloat {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-8px); }

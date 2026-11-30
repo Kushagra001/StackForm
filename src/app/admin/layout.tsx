@@ -15,8 +15,9 @@ export default function AdminLayout({
   useEffect(() => {
     let active = true;
     fetch("/api/admin/auth")
-      .then((res) => {
-        if (active && res.ok) setAuthed(true);
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.authenticated === true) setAuthed(true);
       })
       .catch(() => {})
       .finally(() => {

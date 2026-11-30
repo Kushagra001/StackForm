@@ -298,23 +298,32 @@ export function Work({ projects: dynamicProjects }: { projects?: UnifiedProject[
   useEffect(() => {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
-        gsap.from('.work-cards > *', {
-          scale: 0.95,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
-          }
+        const cards = gsap.utils.toArray<HTMLElement>('.work-cards > *')
+        cards.forEach((card, i) => {
+          gsap.from(card, {
+            y: 26,
+            opacity: 0,
+            duration: 0.65,
+            delay: (i % 2) * 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 88%',
+              once: true,
+            },
+          })
         })
       }, containerRef)
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [displayProjects])
 
   return (

@@ -139,22 +139,28 @@ export function Contact() {
   useEffect(() => {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.from('.contact-content', {
-          y: 60,
+          y: 36,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.65,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: containerRef.current,
-            start: 'top 80%',
+            start: 'top 88%',
+            once: true,
           },
         })
       }, containerRef)
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   const channels = [

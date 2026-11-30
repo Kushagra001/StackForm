@@ -3,41 +3,30 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function isLowEndDevice(): boolean {
-  if (typeof window === "undefined") return false;
-  if (prefersReducedMotion()) return true;
-
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean };
-  };
-
-  if (nav.connection?.saveData) return true;
-  if (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4) {
-    return true;
-  }
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) {
-    return true;
-  }
-  if (window.innerWidth < 768) return true;
-
-  return false;
-}
-
+/**
+ * Only disable lightweight CSS/GSAP reveal animations when the user explicitly
+ * requests reduced motion. Do NOT gate reveals on hardwareConcurrency or
+ * deviceMemory, as privacy browsers like Brave spoof/cap those values.
+ */
 export function shouldSkipHeavyMotion(): boolean {
-  return prefersReducedMotion() || isLowEndDevice();
+  return prefersReducedMotion();
 }
 
 export function shouldUseSmoothScroll(): boolean {
   if (typeof window === "undefined") return false;
-  if (isLowEndDevice()) return false;
+  if (prefersReducedMotion()) return false;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   return finePointer && window.innerWidth >= 1024;
 }
 
 export function shouldLoadHeavy3D(): boolean {
   if (typeof window === "undefined") return false;
-  if (isLowEndDevice()) return false;
+  if (prefersReducedMotion()) return false;
+
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+  };
+  if (nav.connection?.saveData) return false;
 
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   if (!finePointer || window.innerWidth < 1024) return false;

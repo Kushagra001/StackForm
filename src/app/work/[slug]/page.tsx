@@ -255,9 +255,9 @@ export default async function CaseStudyPage({ params }: Props) {
 
         {/* Results (if any) */}
         {project.results && project.results.length > 0 && (
-          <div className="grid grid-cols-3 gap-6 mb-16 p-8 rounded-xl border border-sf-border" style={{ backgroundColor: "#0d0d18" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-16 p-6 sm:p-8 rounded-xl border border-sf-border" style={{ backgroundColor: "#0d0d18" }}>
             {project.results.map((r) => (
-              <div key={r.metric} className="text-center">
+              <div key={`${r.metric}-${r.label}`} className="text-center">
                 <div
                   className="text-sf-white mb-1"
                   style={{

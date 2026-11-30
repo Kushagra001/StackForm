@@ -10,26 +10,31 @@ export function SectionDivider() {
   useEffect(() => {
     if (!lineRef.current || shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
         gsap.fromTo(
           lineRef.current,
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.2,
+            duration: 1.0,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: lineRef.current,
-              start: 'top 90%',
-              toggleActions: 'play none none none',
+              start: 'top 92%',
+              once: true,
             },
           }
         )
       })
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   return (

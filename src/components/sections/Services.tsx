@@ -209,22 +209,40 @@ export function Services() {
   useEffect(() => {
     if (shouldSkipHeavyMotion()) return
     let cleanup: (() => void) | undefined
+    let cancelled = false
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
-        gsap.from('.services-content', {
-          x: -40,
+        gsap.from('.services-header', {
+          y: 22,
           opacity: 0,
-          duration: 1,
+          duration: 0.65,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
-          }
+            trigger: '.services-header',
+            start: 'top 85%',
+            once: true,
+          },
+        })
+        gsap.from('.services-grid > div', {
+          y: 28,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.services-grid',
+            start: 'top 85%',
+            once: true,
+          },
         })
       }, containerRef)
       cleanup = () => ctx.revert()
     })
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   return (
@@ -233,26 +251,28 @@ export function Services() {
       ref={containerRef}
       className="py-32 bg-sf-black-2"
     >
-      <div className="max-w-6xl mx-auto px-8 services-content">
-        <p
-          className="text-sf-blue mb-4 uppercase tracking-widest"
-          style={{ fontSize: '10px', fontFamily: 'var(--font-jetbrains, monospace)' }}
-        >
-          WHAT I BUILD
-        </p>
+      <div className="max-w-6xl mx-auto px-8">
+        <div className="services-header">
+          <p
+            className="text-sf-blue mb-4 uppercase tracking-widest"
+            style={{ fontSize: '10px', fontFamily: 'var(--font-jetbrains, monospace)' }}
+          >
+            WHAT I BUILD
+          </p>
 
-        <h2
-          className="text-sf-white leading-tight"
-          style={{
-            fontFamily: 'var(--font-cal), var(--font-inter), sans-serif',
-            fontSize: 'clamp(36px, 5vw, 64px)',
-          }}
-        >
-          What you&rsquo;re actually paying for.
-        </h2>
+          <h2
+            className="text-sf-white leading-tight"
+            style={{
+              fontFamily: 'var(--font-cal), var(--font-inter), sans-serif',
+              fontSize: 'clamp(36px, 5vw, 64px)',
+            }}
+          >
+            What you&rsquo;re actually paying for.
+          </h2>
+        </div>
 
         {/* Bento grid: 7-5 / 4-8 */}
-        <div className="grid grid-cols-12 gap-4 mt-16">
+        <div className="grid grid-cols-12 gap-4 mt-16 services-grid">
           <div className="col-span-12 md:col-span-7">
             <ServiceCard service={services[0]} size="large" showCounter />
           </div>

@@ -65,7 +65,7 @@ export function Process() {
         </h2>
 
         {/* Steps */}
-        <div ref={revealRef} className="relative">
+        <div className="relative">
           {/* Horizontal connector line (desktop xl only) */}
           <div
             className="hidden xl:block absolute top-6 left-0 right-0 h-px"
@@ -75,7 +75,10 @@ export function Process() {
             }}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-10 md:gap-8 xl:gap-6">
+          <div
+            ref={revealRef}
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-10 md:gap-8 xl:gap-6"
+          >
             {steps.map(({ number, title, duration, body }) => (
               <div key={number} className="relative">
                 {/* Number with bg circle to break dashed line */}

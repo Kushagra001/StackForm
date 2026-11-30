@@ -26,8 +26,10 @@ export function LogoTicker() {
 
     let cleanup: (() => void) | undefined
     let obs: IntersectionObserver | undefined
+    let cancelled = false
 
     loadGsap().then(({ gsap }) => {
+      if (cancelled) return
       const ctx = gsap.context(() => {
         const tween = gsap.to(track, {
           xPercent: -50,
@@ -53,7 +55,10 @@ export function LogoTicker() {
       }
     })
 
-    return () => cleanup?.()
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [])
 
   const items = [...clients, ...clients]

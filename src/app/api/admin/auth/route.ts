@@ -23,11 +23,11 @@ function verifyToken(token: string, secret: string): boolean {
 export async function GET(request: NextRequest) {
   const secret = getAdminSecret();
   if (!secret) {
-    return NextResponse.json({ authenticated: false }, { status: 401 });
+    return NextResponse.json({ authenticated: false });
   }
   const token = request.cookies.get(COOKIE_NAME)?.value || "";
   if (!verifyToken(token, secret)) {
-    return NextResponse.json({ authenticated: false }, { status: 401 });
+    return NextResponse.json({ authenticated: false });
   }
   return NextResponse.json({ authenticated: true });
 }

@@ -1,42 +1,70 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { loadGsap } from "@/lib/gsap";
 import { shouldUseSmoothScroll } from "@/lib/devicePerformance";
 
+interface LenisLike {
+  raf: (time: number) => void;
+  destroy: () => void;
+  on: (event: string, cb: () => void) => void;
+  resize: () => void;
+}
+
 export function LenisProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const lenisRef = useRef<LenisLike | null>(null);
+
   useEffect(() => {
-    // Use native compositor scrolling on mobile, touch, and low-end hardware.
     if (!shouldUseSmoothScroll()) return;
 
     let rafId: number | undefined;
     let cancelled = false;
-    let lenisInstance: { raf: (time: number) => void; destroy: () => void } | null = null;
 
-    // Lazy-load Lenis after page is interactive to keep it off the critical path
-    import("lenis").then(({ default: Lenis }) => {
-      if (cancelled) return;
-      lenisInstance = new Lenis({
-        duration: 1.1,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        orientation: "vertical",
-        gestureOrientation: "vertical",
-        smoothWheel: true,
-      });
+    Promise.all([import("lenis"), loadGsap()]).then(
+      ([{ default: Lenis }, { ScrollTrigger }]) => {
+        if (cancelled) return;
 
-      function raf(time: number) {
-        lenisInstance!.raf(time);
+        const lenis = new Lenis({
+          duration: 1.0,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: "vertical",
+          gestureOrientation: "vertical",
+          smoothWheel: true,
+        }) as unknown as LenisLike;
+
+        lenisRef.current = lenis;
+        // Keep GSAP ScrollTrigger synchronized with Lenis smooth scroll
+        lenis.on("scroll", () => ScrollTrigger.update());
+
+        function raf(time: number) {
+          lenis.raf(time);
+          rafId = requestAnimationFrame(raf);
+        }
+
         rafId = requestAnimationFrame(raf);
       }
-
-      rafId = requestAnimationFrame(raf);
-    });
+    );
 
     return () => {
       cancelled = true;
       if (rafId !== undefined) cancelAnimationFrame(rafId);
-      lenisInstance?.destroy();
+      lenisRef.current?.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    // Recalculate Lenis bounds and ScrollTrigger positions on route transitions
+    const timer = setTimeout(() => {
+      lenisRef.current?.resize();
+      loadGsap().then(({ ScrollTrigger }) => {
+        ScrollTrigger.refresh();
+      });
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   return <>{children}</>;
 }
